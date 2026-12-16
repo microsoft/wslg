@@ -949,7 +949,7 @@ public:
             tmpArgs, ARRAYSIZE(tmpArgs));
         if (SUCCEEDED(hr))
         {
-            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"%s %s",
+            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"\"%s\" %s",
                 tmpPath, tmpArgs) < 0) ||
                 (exePath[0] == L'\0'))
             {
@@ -959,7 +959,7 @@ public:
         else if (associateWindowId.appExecPath[0] != '\0')
         {
             /* if key is not present, reconstruct using server side exe path */
-            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"%s -d %s --cd \"%s\" -- %s",
+            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"\"%s\" -d %s --cd \"%s\" -- %s",
                 m_expandedPathObj,
                 m_appProvider,
                 L"~",
