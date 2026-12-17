@@ -883,7 +883,7 @@ public:
         WCHAR tmpPath[MAX_PATH] = {};
         WCHAR tmpArgs[MAX_PATH] = {};
         WCHAR iconPath[MAX_PATH] = {};
-        WCHAR exePath[MAX_PATH] = {};
+        WCHAR exePath[MAX_PATH + 2] = {};
 
         if (m_serverCaps.version < 4)
         {
