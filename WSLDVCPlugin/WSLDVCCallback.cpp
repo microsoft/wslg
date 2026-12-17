@@ -883,10 +883,9 @@ public:
         WCHAR tmpPath[MAX_PATH] = {};
         WCHAR tmpArgs[MAX_PATH] = {};
         WCHAR iconPath[MAX_PATH] = {};
-        // The reconstructed command has a larger upper bound than the file DB command.
-        WCHAR exePath[ARRAYSIZE(m_expandedPathObj) + ARRAYSIZE(m_appProvider) +
-            ARRAYSIZE(associateWindowId.appExecPath) + ARRAYSIZE(L"\"\" -d  --cd \"~\" -- ")] = {};
-
+        // The reconstructed command has a larger upper bound than the file DB command.
+        WCHAR exePath[ARRAYSIZE(m_expandedPathObj) + ARRAYSIZE(m_appProvider) +
+            ARRAYSIZE(associateWindowId.appExecPath) + ARRAYSIZE(L"\"\" -d  --cd \"~\" -- ")] = {};
         if (m_serverCaps.version < 4)
         {
             DebugPrint(L"associate window id requires version 4 or newer: current version: %d\n",
