@@ -883,8 +883,9 @@ public:
         WCHAR tmpPath[MAX_PATH] = {};
         WCHAR tmpArgs[MAX_PATH] = {};
         WCHAR iconPath[MAX_PATH] = {};
-        WCHAR exePath[MAX_PATH] = {};
-
+        // The reconstructed command has a larger upper bound than the file DB command.
+        WCHAR exePath[ARRAYSIZE(m_expandedPathObj) + ARRAYSIZE(m_appProvider) +
+            ARRAYSIZE(associateWindowId.appExecPath) + ARRAYSIZE(L"\"\" -d  --cd \"~\" -- ")] = {};
         if (m_serverCaps.version < 4)
         {
             DebugPrint(L"associate window id requires version 4 or newer: current version: %d\n",
@@ -949,7 +950,7 @@ public:
             tmpArgs, ARRAYSIZE(tmpArgs));
         if (SUCCEEDED(hr))
         {
-            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"%s %s",
+            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"\"%s\" %s",
                 tmpPath, tmpArgs) < 0) ||
                 (exePath[0] == L'\0'))
             {
@@ -959,7 +960,7 @@ public:
         else if (associateWindowId.appExecPath[0] != '\0')
         {
             /* if key is not present, reconstruct using server side exe path */
-            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"%s -d %s --cd \"%s\" -- %s",
+            if ((swprintf_s(exePath, ARRAYSIZE(exePath), L"\"%s\" -d %s --cd \"%s\" -- %s",
                 m_expandedPathObj,
                 m_appProvider,
                 L"~",
