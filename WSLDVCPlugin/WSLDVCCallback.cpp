@@ -883,7 +883,9 @@ public:
         WCHAR tmpPath[MAX_PATH] = {};
         WCHAR tmpArgs[MAX_PATH] = {};
         WCHAR iconPath[MAX_PATH] = {};
-        WCHAR exePath[MAX_PATH + 2] = {};
+        // The reconstructed command has a larger upper bound than the file DB command.
+        WCHAR exePath[ARRAYSIZE(m_expandedPathObj) + ARRAYSIZE(m_appProvider) +
+            ARRAYSIZE(associateWindowId.appExecPath) + ARRAYSIZE(L"\"\" -d  --cd \"~\" -- ")] = {};
 
         if (m_serverCaps.version < 4)
         {
