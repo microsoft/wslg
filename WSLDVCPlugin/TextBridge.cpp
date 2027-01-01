@@ -1785,7 +1785,12 @@ ITfDocumentMgr* g_appDocMgr = nullptr;
                                            LONG* pacpEnd,
                                            TS_TEXTCHANGE* pChange) override
         {
-            (void)dwFlags;
+            if (dwFlags & TS_IAS_QUERYONLY)
+            {
+                if (pacpStart) *pacpStart = selStart;
+                if (pacpEnd) *pacpEnd = selEnd;
+                return S_OK;
+            }
             if (!pchText && cch > 0) return E_INVALIDARG;
             selStart = selEnd;
             text.insert(selEnd, std::wstring(pchText, cch));
@@ -2132,6 +2137,42 @@ ITfDocumentMgr* g_appDocMgr = nullptr;
             }
             en->Release();
 
+            // Direct commits have no preedit. Only forward changes in our own
+            // active context. A property or selection update has no text range.
+            if (pic == g_context && !hasComposition && !g_compActive &&
+                !g_compEntered && g_lastCompositionText.empty() && pEditRecord)
+            {
+                winrt::com_ptr<IEnumTfRanges> updates;
+                if (SUCCEEDED(pEditRecord->GetTextAndPropertyUpdates(
+                        TF_GTP_INCL_TEXT, nullptr, 0, updates.put())) && updates)
+                {
+                    winrt::com_ptr<ITfRange> range;
+                    ULONG updatedRanges = 0;
+                    std::wstring delta;
+                    HRESULT next;
+                    bool valid = true;
+                    while ((next = updates->Next(1, range.put(), &updatedRanges)) == S_OK)
+                    {
+                        wchar_t chars[64];
+                        ULONG length = 0;
+                        do
+                        {
+                            if (FAILED(range->GetText(ecReadOnly, TF_TF_MOVESTART, chars,
+                                                      ARRAYSIZE(chars), &length))) {
+                                valid = false;
+                                break;
+                            }
+                            delta.append(chars, length);
+                        } while (length == ARRAYSIZE(chars));
+                        range = nullptr;
+                        if (!valid)
+                            break;
+                    }
+                    if (valid && next == S_FALSE && !delta.empty() &&
+                        delta.find(L'\0') == std::wstring::npos && RailWindowFocused())
+                        SendUpdateText(delta);
+                }
+            }
             if (!hasComposition && !g_pendingCommitText.empty() &&
                 changed.empty())
             {
