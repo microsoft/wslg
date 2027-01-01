@@ -105,10 +105,6 @@ namespace
             {
                 g_cfg.syncGeom = _wtoi(val.c_str());
             }
-            else if (key == L"verbose")
-            {
-                g_cfg.verbose = on;
-            }
         }
         fclose(f);
     }
@@ -3679,32 +3675,6 @@ TextBridge::Start(_In_ IWTSVirtualChannelManager* pChannelMgr)
 void
 BridgeLog(const wchar_t* format, ...)
 {
-
-    static volatile LONG s_logEnabled = -1;
-
-    if (InterlockedCompareExchange(&s_logEnabled, 0, 0) < 0)
-    {
-        LoadConfig();
-        InterlockedExchange(&s_logEnabled, g_cfg.verbose ? 1 : 0);
-    }
-    if (InterlockedCompareExchange(&s_logEnabled, 0, 0) != 1)
-    {
-        return;
-    }
-
-    wchar_t buf[512];
-    va_list args;
-    va_start(args, format);
-    _vsnwprintf_s(buf, _TRUNCATE, format, args);
-    va_end(args);
-
-    FILE* f = nullptr;
-    if (_wfopen_s(&f, L"C:\\ProgramData\\wsltextbridge.log", L"a") == 0 && f)
-    {
-        SYSTEMTIME st;
-        GetLocalTime(&st);
-        fwprintf(f, L"[%02d:%02d:%02d.%03d] %s\n",
-                 st.wHour, st.wMinute, st.wSecond, st.wMilliseconds, buf);
-        fclose(f);
-    }
+    // Preedit and commit diagnostics may contain user input. Never persist them.
+    (void)format;
 }
