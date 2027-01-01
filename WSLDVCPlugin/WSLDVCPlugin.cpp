@@ -3,6 +3,10 @@
 #include "pch.h"
 #include "WSLDVCPlugin.h"
 #include "WSLDVCListenerCallback.h"
+#ifdef WSLG_ENABLE_TEXT_BRIDGE
+#include "TextBridge.h"
+#include "utils.h"
+#endif
 
 //
 // Using Windows Runtime C++ Template Library(WRL) to implement COM objects.
@@ -41,7 +45,17 @@ public:
         {
             hr = pChannelMgr->CreateListener(DVC_NAME, 0, spListenerCallback.Get(), &spListener);
         }
+#ifdef WSLG_ENABLE_TEXT_BRIDGE
+        if (SUCCEEDED(hr))
+        {
+            HRESULT hrBridge = TextBridge::Start(pChannelMgr);
+            if (FAILED(hrBridge))
+            {
+                DebugPrint(L"TextBridge::Start failed hr=%x (text input virtualization disabled)\n", hrBridge);
+            }
+        }
 
+#endif
         return hr;
     }
 
